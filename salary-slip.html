@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pak Metals Professional Salary Slip</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:'Segoe UI',sans-serif;margin:0;background:#eef2f7}
+.wrapper{display:flex}
+.form{width:40%;padding:20px;background:#fff}
+.preview{width:60%;padding:20px}
+.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 10px 20px rgba(0,0,0,0.1)}
+input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ccc}
+button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;background:#c96b1c;color:white;font-size:16px;cursor:pointer}
+.preview-box{background:white;padding:25px;border-radius:12px;width:210mm;min-height:297mm}
+.header{display:flex;justify-content:space-between;align-items:center}
+.logo{width:60px;height:60px;object-fit:contain}
+.title{font-size:22px;font-weight:bold}
+.row{display:flex;justify-content:space-between;margin:8px 0}
+.table div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #eee}
+.total{font-size:18px;font-weight:bold;margin-top:15px}
+.footer{margin-top:40px;display:flex;justify-content:space-between}
+.sign{border-top:1px solid #000;width:150px;text-align:center;margin-top:40px}
+@media print{
+  body *{visibility:hidden}
+  #printArea, #printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<div class="form">
+  <div class="card">
+    <h2>Salary Slip Form</h2>
+
+    <input id="logoInput" type="file" accept="image/*" onchange="loadLogo(event)">
+    <input id="name" placeholder="Employee Name" oninput="updatePreview()">
+    <input id="month" placeholder="Month" oninput="updatePreview()">
+
+    <input id="basic" type="number" placeholder="Basic Salary" oninput="updatePreview()">
+    <input id="bonus" type="number" placeholder="Bonus" oninput="updatePreview()">
+    <input id="overtime" type="number" placeholder="Overtime" oninput="updatePreview()">
+    <input id="deduction" type="number" placeholder="Deductions" oninput="updatePreview()">
+    <input id="advance" type="number" placeholder="Advance" oninput="updatePreview()">
+
+    <button onclick="downloadPDF()">Download PDF</button>
+    <button onclick="window.print()">Print Slip</button>
+  </div>
+</div>
+
+<div class="preview">
+  <div class="preview-box" id="printArea">
+    <div class="header">
+      <div>
+        <div class="title">PAK METALS</div>
+        <div id="date"></div>
+      </div>
+      <img id="logo" class="logo">
+    </div>
+
+    <hr>
+    <div id="p_name">Employee: -</div>
+    <div id="p_month">Month: -</div>
+
+    <div class="table">
+      <div><span>Basic Salary</span><span id="p_basic">PKR 0</span></div>
+      <div><span>Bonus</span><span id="p_bonus">PKR 0</span></div>
+      <div><span>Overtime</span><span id="p_overtime">PKR 0</span></div>
+      <div><span>Deductions</span><span id="p_deduction">PKR 0</span></div>
+      <div><span>Advance</span><span id="p_advance">PKR 0</span></div>
+    </div>
+
+    <div class="total">Net Salary: <span id="p_total">PKR 0</span></div>
+
+    <div class="footer">
+      <div class="sign">Employer Signature</div>
+      <div class="sign">Employee Signature</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function loadLogo(e){
+  const reader=new FileReader();
+  reader.onload=function(){
+    document.getElementById('logo').src=reader.result;
+  }
+  reader.readAsDataURL(e.target.files[0]);
+}
+
+function updatePreview(){
+ let name=document.getElementById('name').value;
+ let month=document.getElementById('month').value;
+ let basic=parseFloat(document.getElementById('basic').value)||0;
+ let bonus=parseFloat(document.getElementById('bonus').value)||0;
+ let overtime=parseFloat(document.getElementById('overtime').value)||0;
+ let deduction=parseFloat(document.getElementById('deduction').value)||0;
+ let advance=parseFloat(document.getElementById('advance').value)||0;
+
+ let total=(basic+bonus+overtime)-(deduction+advance);
+
+ document.getElementById('p_name').innerText='Employee: '+name;
+ document.getElementById('p_month').innerText='Month: '+month;
+ document.getElementById('p_basic').innerText='PKR '+basic;
+ document.getElementById('p_bonus').innerText='PKR '+bonus;
+ document.getElementById('p_overtime').innerText='PKR '+overtime;
+ document.getElementById('p_deduction').innerText='PKR '+deduction;
+ document.getElementById('p_advance').innerText='PKR '+advance;
+ document.getElementById('p_total').innerText='PKR '+total;
+
+ document.getElementById('date').innerText='Date: '+new Date().toLocaleDateString();
+}
+
+async function downloadPDF(){
+ const { jsPDF } = window.jspdf;
+ const doc = new jsPDF();
+
+ let name=document.getElementById('name').value;
+ let month=document.getElementById('month').value;
+ let basic=document.getElementById('basic').value||0;
+ let bonus=document.getElementById('bonus').value||0;
+ let overtime=document.getElementById('overtime').value||0;
+ let deduction=document.getElementById('deduction').value||0;
+ let advance=document.getElementById('advance').value||0;
+
+ let total=(+basic+ +bonus+ +overtime)-(+deduction+ +advance);
+
+ doc.setFontSize(18);
+ doc.text('PAK METALS',20,20);
+ doc.setFontSize(12);
+ doc.text('Date: '+new Date().toLocaleDateString(),20,30);
+ doc.text('Employee: '+name,20,40);
+ doc.text('Month: '+month,20,50);
+
+ doc.text('Basic Salary: PKR '+basic,20,65);
+ doc.text('Bonus: PKR '+bonus,20,75);
+ doc.text('Overtime: PKR '+overtime,20,85);
+ doc.text('Deductions: PKR '+deduction,20,95);
+ doc.text('Advance: PKR '+advance,20,105);
+
+ doc.text('Net Salary: PKR '+total,20,120);
+
+ doc.text('Employer Signature',20,150);
+ doc.text('Employee Signature',120,150);
+
+ doc.save(name+'_salary_slip.pdf');
+}
+</script>
+
+</body>
+</html>
